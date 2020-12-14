@@ -4,3 +4,8 @@
 If I just want fucking ascii,
    fence it in left-edge ``` backticks.
 ```
+Here we get the ***same syntax*** as off \*Discord\* more or less\
+  to quote stars, use \\\*this\\\*.  we can even have a big ***\*oh fuck\**** kind of thing.\
+more of \_\_ __what happens__ \_\_ here;
+for hard newlines,\
+need to backslash previous end.
