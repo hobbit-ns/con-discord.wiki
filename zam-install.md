@@ -2,7 +2,7 @@
 ### on Amazon AWS:
 [This document](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-lamp-amazon-linux-2.html)
 is useful to study, as it describes the latest recommended process.  The
-latest test was on the Amazon "Linux 2" AMI type.
+latest test was on the Amazon **"Linux 2"** AMI type.
 At a minimum, once root access is attained on the machine: type
  *amazon-linux-extras list* to see what the latest add-on packages are.
 The name of the "LAMP kit" may change.
