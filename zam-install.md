@@ -58,10 +58,11 @@ Then, starting the database system should be able to initialize the rest:
 * systemctl &nbsp; start &nbsp; mariadb
 
 (Yes, the "systemd" service name is "mariadb" instead of "mysqld".)\
-Run &nbsp; *tail &nbsp; -30 &nbsp; /var/log/messages* to see the resulting
-startup messages.  You should see references to "mysql-prepare-db-dir" and
-the like, indicating that the database was created and the server is now
-running.  Let's connect to it:
+Run &nbsp; *tail &nbsp; -30 &nbsp; /var/log/messages* &nbsp; to see the
+resulting startup messages.  You should see references to\
+ "mysql-prepare-db-dir" and the like, indicating that the database was
+created and the server is now running.\
+Let's connect to it:
 
 * mysql &nbsp; -u &nbsp; root\
   MariaDB&gt; &nbsp; show &nbsp; databases &nbsp; ;
@@ -102,23 +103,24 @@ We will create another database user for Zambia access later.
 *still unclear; we can "git clone" under the web dir, but there's an open
 question of where to put the running "webpages" dir vs. <u>db_name.php</u>*
 
-\## remaining steps to doc: refer to zambia Install/INSTALL\
+\## remaining steps to doc: refer to zambia Install/INSTALL
 
-  make running zambia user(s)\
+  make running zambia db user(s)\
   configure PHP right, limit its open_basedir scope\
   start httpd (and php-fpm if it doesn't auto-start under that)\
   fiddle AWS security-group for webserver access\
   test stub <u>&lt;? php phpinfo(); >&gt;</u> file in /var/www/html, examine output\
   edit and place db_name.php appropriately (/var/www ?)\
-  fix db_functions.php pointer thereto if needed\
+  fix db_functions.php pointer thereto if needed, <u>really</u> outside web tree but within basedir\
   load the demo DB or the empty DB, etc ; test access\
   start loading con data\
   set httpd, php-fpm, mariadb to auto-start at boot ... maybe ...\
+  which junk system daemons to permanently disable [supply a script?]
 
-<hr>
+<hr noshade>
 
 Here's a nice clear [MySQL tutorial](https://www.mysqltutorial.org/basic-mysql-tutorial.aspx)
-
+with a good search-engine for looking stuff up.
 
 ```
  === pre fodder txt ===
