@@ -17,7 +17,8 @@ root shell, rather than have to precede everything with "sudo" over and over.
 Once root access is attained on the machine, essential steps follow.
 
 Type: &nbsp; *<u>amazon-linux-extras</u> <u>list</u>* &nbsp; to see what
-the latest add-on packages are.
+the latest add-on packages are.  Look for lamp-&lt;*something*&gt; in
+the output.
 The name of this linux-extras "LAMP kit" may change, and while it brings
 in several basics of PHP and MySQL clients, it doesn't give you everything
 you need up front.  To continue, perform the following steps:
@@ -28,7 +29,9 @@ you need up front.  To continue, perform the following steps:
 * yum &nbsp; install &nbsp; git-core
  &nbsp; *(optional, for direct repo fetches)*
 * yum &nbsp; install &nbsp; php-xml
+ &nbsp; *(may already be present)*
 * yum &nbsp; install &nbsp; php-mbstring
+ &nbsp; *(may already be present)*
 
 In the default setup, the webserver root is under /var/www/html, so we
 aim to confine all of the files relevant to Zambia under that same root.
@@ -109,7 +112,7 @@ question of where to put the running "webpages" dir vs. <u>db_name.php</u>*
   configure PHP right, limit its open_basedir scope\
   start httpd (and php-fpm if it doesn't auto-start under that)\
   fiddle AWS security-group for webserver access\
-  test stub <u>&lt;? php phpinfo(); >&gt;</u> file in /var/www/html, examine output\
+  test stub <u>&lt;? php phpinfo(); ?&gt;</u> file in /var/www/html, examine output\
   edit and place db_name.php appropriately (/var/www ?)\
   fix db_functions.php pointer thereto if needed, <u>really</u> outside web tree but within basedir\
   load the demo DB or the empty DB, etc ; test access\
@@ -165,7 +168,8 @@ rc.local also needs to be +x, thats why it didnt run, now it's ok
  won't get too hairy on lockdown/disable here, it's a test box for now
  but if someone else wants to poke at it, we can let that.. change the relay
 
-XXX: have to go back through all this and test fire-up-new-db
+XXX: have to go back through all this and test fire-up-new-db --> working,
+  plowing into live doc
 
 ## 201209: okay, trying totally generic restart on web/php/sql.
  config: nothing different in httpd / php-fpm
@@ -214,7 +218,7 @@ which suggests mysql_tzinfo_to_sql /usr/share/zoneinfo [/*...] to load
  timezone names into some piece of mysql.* via stdin  -D mysql .
 --> I think I have that ok now, mysql -> "Eastern", php -> "EST" works
 
-aha: need to install php-xml, apparently..
+aha: need to install php-xml, apparently..  *as noted* in Peter's doc
   how the f do I see its files?
   aha: yumdownloader, needs proxy up..
   rpm2cpio THING | cpio -it, etc
@@ -243,7 +247,7 @@ Now I can log in as 1001/initialPW ... and, barf again!  no Phase set up,
   log in as admin in the first place??  heh
 
 I appreciate that all the scripty-stuff is loaded from local, I wish more
- entities would do that instead of calling out to jquery and shit.
+ entities would do that instead of calling out to jquery.com and shit.
 
 Silly hack: changed root db account to something else:
   update user SET User = 'god' where  user = 'root' ;
@@ -257,6 +261,25 @@ wtf is this "ec2-instance-connect.service" crap, "host key harvesting"?
  runs aws/bin/eic_harvest_hostkeys..
  --> *disabling* : that, and atd, chronyd, rpcbind/.socket, brandbot/.path,
   gssproxy, postfix[!], crond, amazon-ssm-agent [that took a while]...
+
+## stuff that got "systemctl disable"d, or at least stopped in rc.local
+amazon-ssm-agent
+lvm2-lvmetad
+brandbot
+brandbot.path
+atd.service
+chronyd.service
+crond.service
+libstoragemgmt
+gssproxy.service
+postfix.service
+rdisc.service
+nfs.service
+rpc-rquotad.service
+rpcbind.service
+rpcbind.socket
+rsyncd.service
+rsyncd.socket
 
 ## ooh, PHP filesystem access :
  see documentation for security issues.  The alternate is to use the
@@ -303,3 +326,4 @@ The ALTER TABLE statement can rename a temporary table while the
 RENAME TABLE statement cannot.
 
 ```
+
