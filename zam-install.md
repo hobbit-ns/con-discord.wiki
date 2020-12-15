@@ -22,18 +22,102 @@ The name of this linux-extras "LAMP kit" may change, and while it brings
 in several basics of PHP and MySQL clients, it doesn't give you everything
 you need up front.  To continue, perform the following steps:
 
-* amazon-linux-extras install lamp-mariadb10.2-php7.2
-* yum install mariadb-server
-* yum install httpd
-* yum install git-core &nbsp; *(optional, for direct repo fetches)*
-* yum install php-xml
-* yum install php-mbstring
+* amazon-linux-extras &nbsp; install &nbsp; lamp-mariadb10.2-php7.2
+* yum &nbsp; install &nbsp; mariadb-server
+* yum &nbsp; install &nbsp; httpd
+* yum &nbsp; install &nbsp; git-core
+ &nbsp; *(optional, for direct repo fetches)*
+* yum &nbsp; install &nbsp; php-xml
+* yum &nbsp; install &nbsp; php-mbstring
 
-
-The webserver root is generally under /var/www/html .
+In the default setup, the webserver root is under /var/www/html, so we
+aim to confine all of the files relevant to Zambia under that same root.
 
 #### Configure MySQL  (aka MariaDB)
 
+Edit the file */etc/my.cnf.d/mariadb-server.cnf* and change the "datadir"
+line to read
+
+ &nbsp; **datadir=/var/www/mysql**
+
+The database bootstrap process can be a little finicky; it is supposed to
+internally figure out what it needs, but that doesn't always work out.
+First, try to move the empty database directory (if it exists) to the
+right place:
+
+* cd &nbsp; /var
+* mv &nbsp; lib/mysql &nbsp; www/
+
+If that fails, create the new directory manually:
+
+* mkdir &nbsp; /var/www/mysql
+* chown &nbsp; mysql.mysql &nbsp; /var/www/mysql
+
+Then, starting the database system should be able to initialize the rest:
+
+* systemctl &nbsp; start &nbsp; mariadb
+
+(Yes, the "systemd" service name is "mariadb" instead of "mysqld".)\
+Run &nbsp; *tail &nbsp; -30 &nbsp; /var/log/messages* to see the resulting
+startup messages.  You should see references to "mysql-prepare-db-dir" and
+the like, indicating that the database was created and the server is now
+running.  Let's connect to it:
+
+* mysql &nbsp; -u &nbsp; root\
+  MariaDB&gt; &nbsp; show &nbsp; databases &nbsp; ;
+
+(the trailing semicolon is important!  "show databases" is a SQL command.)\
+You should see something like this from your command and the output:
+```
+MariaDB [(none)]> show databases;
++--------------------+
+| Database           |
++--------------------+
+| #mysql50#.rocksdb  |
+| information_schema |
+| mysql              |
+| performance_schema |
+| test               |
++--------------------+
+5 rows in set (0.00 sec)
+```
+Type &nbsp; *exit* &nbsp; or hit &lt;control-D&gt; to leave the MySQL client.\
+Now, let's secure the database a little better:
+
+* mysql_secure_installation
+
+Set a root password and record it somewhere safe.  It doesn't have to be
+super-complex; access to the database machine itself should be very limited
+and normal webserver traffic will run under a different account anyway.
+Go ahead and remove anonymous access, though, and if the webserver and the
+database server will be on the same machine then remote access can be
+disabled too.
+
+Note that this "root password" is only for access within the database, not
+the same as "root" on the Linux system.  This can be confusing sometimes.
+We will create another database user for Zambia access later.
+
+#### fetch and install Zambia
+
+*still unclear; we can "git clone" under the web dir, but there's an open
+question of where to put the running "webpages" dir vs. <u>db_name.php</u>*
+
+\## remaining steps to doc: refer to zambia Install/INSTALL\
+
+  make running zambia user(s)\
+  configure PHP right, limit its open_basedir scope\
+  start httpd (and php-fpm if it doesn't auto-start under that)\
+  fiddle AWS security-group for webserver access\
+  test stub <u>&lt;? php phpinfo(); >&gt;</u> file in /var/www/html, examine output\
+  edit and place db_name.php appropriately (/var/www ?)\
+  fix db_functions.php pointer thereto if needed\
+  load the demo DB or the empty DB, etc ; test access\
+  start loading con data\
+  set httpd, php-fpm, mariadb to auto-start at boot ... maybe ...\
+
+<hr>
+
+Here's a nice clear [MySQL tutorial](https://www.mysqltutorial.org/basic-mysql-tutorial.aspx)
 
 
 ```
@@ -69,7 +153,6 @@ maybe want to add --general-log --general-log-file=NAME --> ok, can tail it
 mysqld also *really* resists signals; ^C etc don't work, have to kill from
   external, and it goes through a bunch of shutdown hair before dying.
 
-'Nuff for now.
 
 ## apache note(s) for later..
 ooh: Had to run "mandb" to make man-index pick up, say, "-k httpd"
@@ -173,6 +256,24 @@ wtf is this "ec2-instance-connect.service" crap, "host key harvesting"?
  --> *disabling* : that, and atd, chronyd, rpcbind/.socket, brandbot/.path,
   gssproxy, postfix[!], crond, amazon-ssm-agent [that took a while]...
 
+## ooh, PHP filesystem access :
+ see documentation for security issues.  The alternate is to use the
+ ; cgi.force_redirect configuration below
+ ; http://php.net/doc-root
+  doc_root =
+# and later,
+ ; cgi.force_redirect is necessary to provide security running PHP as CGI under
+ ; most web servers.  Left undefined, PHP turns this on by default.  You can
+ ; turn it off here AT YOUR OWN RISK
+ ; **You CAN safely turn this off for IIS, in fact, you MUST.**
+ ; http://php.net/cgi.force-redirect
+ ;cgi.force_redirect = 1
+# but if it supposedly self-sets to enabled, why could  see rc.local?
+#  Need to muck around in /etc/php.ini in general and check that..
+#  maybe wire db_names.php location to *completely* outside web tree?
+-->  using cat.php?arg=/etc/adjtime, tiny file
+  nope, setting doc_root and kill/restart didnt change all-access.
+
 noted later: after fixing "Phases" -> "phases", only lowercase table..
   I can actually navigate in Lynx, no js really needed for the basics.
 
@@ -200,4 +301,3 @@ The ALTER TABLE statement can rename a temporary table while the
 RENAME TABLE statement cannot.
 
 ```
-
