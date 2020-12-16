@@ -301,27 +301,6 @@ rpcbind.socket
 rsyncd.service
 rsyncd.socket
 
-## ooh, PHP filesystem access :
- see documentation for security issues.  The alternate is to use the
- ; cgi.force_redirect configuration below
- ; http://php.net/doc-root
-  doc_root =
-# and later,
- ; cgi.force_redirect is necessary to provide security running PHP as CGI under
- ; most web servers.  Left undefined, PHP turns this on by default.  You can
- ; turn it off here AT YOUR OWN RISK
- ; **You CAN safely turn this off for IIS, in fact, you MUST.**
- ; http://php.net/cgi.force-redirect
- ;cgi.force_redirect = 1
-# but if it supposedly self-sets to enabled, why could  see rc.local?
-#  Need to muck around in /etc/php.ini in general and check that..
-#  maybe wire db_names.php location to *completely* outside web tree?
--->  using cat.php?arg=/etc/adjtime, tiny file
-  nope, setting doc_root and kill/restart didnt change all-access.
-
-noted later: after fixing "Phases" -> "phases", only lowercase table..
-  I can actually navigate in Lynx, no js really needed for the basics.
-
 ## /etc/php.ini ::
 ; http://php.net/open-basedir   <-- empty by default, cat.php /etc/passwd
 ;open_basedir =
@@ -336,6 +315,10 @@ noted later: after fixing "Phases" -> "phases", only lowercase table..
 datadir=/dev/shm/mysql
 # while here, try this as another way to deal with the Phases problem:
 #  lower-case-table-names=1  <-- *Nope*, can't do AFTER tables exist!
+
+
+noted later: after fixing "Phases" -> "phases", only lowercase table..
+  I can actually navigate in Lynx, no js really needed for the basics.
 
 # noting, for manual fix of Phases maybe:
 We can rename a table using the ALTER TABLE statement as follows:
