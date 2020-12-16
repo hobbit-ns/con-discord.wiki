@@ -5,12 +5,13 @@ a set of server-side software commonly called the "LAMP stack" (Linux,
 Apache, MySQL, PHP).  This is intended as a guide to setting up the basics
 of the platform to host a Zambia deployment.
 
-### on Amazon AWS:
+### On Amazon AWS:
 [This document](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-lamp-amazon-linux-2.html)
-is useful to study, as it describes the latest recommended process.  This
-testing was done on the Amazon **"Linux 2"** AMI type.  It is assumed that
-the reader knows the steps to start an EC2 instance and use an SSH private
-key to log in, usually as "ec2-user", via its temporary public IP address.
+is useful to study, as it describes the latest recommended process from
+Amazon.  This testing was done on the Amazon **"Linux 2"** AMI type.  It is
+assumed that the reader knows the basics to start up an EC2 instance and use
+an SSH private key to log in, usually as "ec2-user", via its temporary
+public IP address or a persistent "elastic" address assigned later.  
 
 It is more efficient to type "sudo bash" once and stay in the resulting
 root shell, rather than have to precede everything with "sudo" over and over.
@@ -26,12 +27,13 @@ you need up front.  To continue, perform the following steps:
 * amazon-linux-extras &nbsp; install &nbsp; lamp-mariadb10.2-php7.2
 * yum &nbsp; install &nbsp; mariadb-server
 * yum &nbsp; install &nbsp; httpd
-* yum &nbsp; install &nbsp; git-core
- &nbsp; *(optional, for direct repo fetches)*
+* yum &nbsp; install &nbsp; mod_ssl
 * yum &nbsp; install &nbsp; php-xml
  &nbsp; *(may already be present)*
 * yum &nbsp; install &nbsp; php-mbstring
  &nbsp; *(may already be present)*
+* yum &nbsp; install &nbsp; git-core
+ &nbsp; *(optional, for direct repo fetches)*
 
 In the default setup, the webserver root is under /var/www/html, so we
 aim to confine all of the files relevant to Zambia under that same root.
@@ -43,10 +45,10 @@ line to read
 
  &nbsp; **datadir=/var/www/mysql**
 
-The database bootstrap process can be a little finicky; it is supposed to
-internally figure out what it needs, but that doesn't always work out.
-First, try to move the empty database directory (if it exists) to the
-right place:
+The database bootstrap process can be a little finicky -- it is supposed
+to internally figure out what it needs, but that doesn't always work out.
+First, try to move the pre-installed empty database directory (if it exists)
+to the right place:
 
 * cd &nbsp; /var
 * mv &nbsp; lib/mysql &nbsp; www/
@@ -92,10 +94,10 @@ Now, let's secure the database a little better:
 
 Set a root password and record it somewhere safe.  It doesn't have to be
 super-complex; access to the database machine itself should be very limited
-and normal webserver traffic will run under a different account anyway.
-Go ahead and remove anonymous access, though, and if the webserver and the
-database server will be on the same machine then remote access can be
-disabled too.
+and normal traffic from the webserver will run under a different account
+anyway.  Go ahead and remove anonymous access, though, and if the webserver
+and the database server will be on the same machine then remote access can
+be disabled too.
 
 Note that this "root password" is only for access within the database, not
 the same as "root" on the Linux system.  This can be confusing sometimes.
@@ -106,17 +108,35 @@ We will create another database user for Zambia access later.
 *still unclear; we can "git clone" under the web dir, but there's an open
 question of where to put the running "webpages" dir vs. <u>db_name.php</u>*
 
+To retrieve the latest copy of Zambia and place its runtime files under
+the web server tree, we can do
+
+* cd &nbsp; /var/www
+* git &nbsp; clone &nbsp; https://github.com/olszowka/zambia.git
+* mv &nbsp; zambia/webpages html/zambia
+
+This makes the working piece of Zambia accessible via the webserver:\
+&nbsp; *http://YOUR-SERVER/zambia/*\
+but leaves its utility files and documentation inaccessible to normal
+web requests.  (If the server is intended for nothing but Zambia in the
+first place, the webpages/ directory can be moved to simply replace the
+html/ directory entirely instead, in which case &nbsp; *http://YOUR-SERVER/*
+&nbsp; directly accesses the Zambia system.)
+
+
 \## remaining steps to doc: refer to zambia Install/INSTALL
 
   make running zambia db user(s)\
-  configure PHP right, limit its open_basedir scope\
+  configure PHP right, limit its open_basedir scope &nbsp; (/var/www ?)\
+  make sure httpd is NOT configured to allow ".phps" source viewing\
   start httpd (and php-fpm if it doesn't auto-start under that)\
   fiddle AWS security-group for webserver access\
-  test stub <u>&lt;? php phpinfo(); ?&gt;</u> file in /var/www/html, examine output\
+  test stub <u>&lt;?php phpinfo(); ?&gt;</u> file in /var/www/html, examine output\
   edit and place db_name.php appropriately (/var/www ?)\
   fix db_functions.php pointer thereto if needed, <u>really</u> outside web tree but within basedir\
   load the demo DB or the empty DB, etc ; test access\
-  start loading con data\
+  install real SSL certs??  and test functionality along TLS path\
+  start importing con data\
   set httpd, php-fpm, mariadb to auto-start at boot ... maybe ...\
   which junk system daemons to permanently disable [supply a script?]
 
@@ -124,6 +144,7 @@ question of where to put the running "webpages" dir vs. <u>db_name.php</u>*
 
 Here's a nice clear [MySQL tutorial](https://www.mysqltutorial.org/basic-mysql-tutorial.aspx)
 with a good search-engine for looking stuff up.
+
 
 ```
  === pre fodder txt ===
@@ -264,6 +285,7 @@ wtf is this "ec2-instance-connect.service" crap, "host key harvesting"?
 
 ## stuff that got "systemctl disable"d, or at least stopped in rc.local
 amazon-ssm-agent
+ec2net-scan
 lvm2-lvmetad
 brandbot
 brandbot.path
@@ -316,7 +338,6 @@ noted later: after fixing "Phases" -> "phases", only lowercase table..
 datadir=/dev/shm/mysql
 # while here, try this as another way to deal with the Phases problem:
 #  lower-case-table-names=1  <-- *Nope*, can't do AFTER tables exist!
-
 
 # noting, for manual fix of Phases maybe:
 We can rename a table using the ALTER TABLE statement as follows:
