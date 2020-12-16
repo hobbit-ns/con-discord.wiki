@@ -103,6 +103,9 @@ Note that this "root password" is only for access within the database, not
 the same as "root" on the Linux system.  This can be confusing sometimes.
 We will create another database user for Zambia access later.
 
+Here's a nice clear [MySQL tutorial](https://www.mysqltutorial.org/basic-mysql-tutorial.aspx)
+with a good search-engine for looking stuff up.
+
 #### fetch and install Zambia
 
 *still unclear; we can "git clone" under the web dir, but there's an open
@@ -112,17 +115,18 @@ To retrieve the latest copy of Zambia and place its runtime files under
 the web server tree, we can do
 
 * cd &nbsp; /var/www
-* git &nbsp; clone &nbsp; https://github.com/olszowka/zambia.git
+* git &nbsp; clone &nbsp; https://github.com/olszowka/zambia.git zambia
 * mv &nbsp; zambia/webpages html/zambia
 
 This makes the working piece of Zambia accessible via the webserver:\
-&nbsp; *http://YOUR-SERVER/zambia/*\
+&nbsp; *http://YOUR-SERVER/zambia/* \
 but leaves its utility files and documentation inaccessible to normal
 web requests.  (If the server is intended for nothing but Zambia in the
 first place, the webpages/ directory can be moved to simply replace the
 html/ directory entirely instead, in which case &nbsp; *http://YOUR-SERVER/*
 &nbsp; directly accesses the Zambia system.)
 
+<hr noshade>
 
 \## remaining steps to doc: refer to zambia Install/INSTALL
 
@@ -139,12 +143,6 @@ html/ directory entirely instead, in which case &nbsp; *http://YOUR-SERVER/*
   start importing con data\
   set httpd, php-fpm, mariadb to auto-start at boot ... maybe ...\
   which junk system daemons to permanently disable [supply a script?]
-
-<hr noshade>
-
-Here's a nice clear [MySQL tutorial](https://www.mysqltutorial.org/basic-mysql-tutorial.aspx)
-with a good search-engine for looking stuff up.
-
 
 ```
  === pre fodder txt ===
