@@ -40,6 +40,8 @@ aim to confine all of the files relevant to Zambia under that same root.
 
 #### Configure MySQL  (aka MariaDB)
 
+<!--  this is all fucked, because if you move lib/mysql then the place
+ that the socket is supposed to live goes away too.  
 Edit the file */etc/my.cnf.d/mariadb-server.cnf* and change the "datadir"
 line to read
 
@@ -57,8 +59,13 @@ If that fails, create the new directory manually:
 
 * mkdir &nbsp; /var/www/mysql
 * chown &nbsp; mysql.mysql &nbsp; /var/www/mysql
+-->
 
-Then, starting the database system should be able to initialize the rest:
+The default location of the database under <u>*/var/lib/mysql*</u> should
+suffice, since database access won't be affected by file path restrictions
+for PHP or the webserver.
+
+Starting the database system should be able to initialize everything:
 
 * systemctl &nbsp; start &nbsp; mariadb
 
@@ -101,7 +108,16 @@ be disabled too.
 
 Note that this "root password" is only for access within the database, not
 the same as "root" on the Linux system.  This can be confusing sometimes.
-We will create another database user for Zambia access later.
+We will create another database user for Zambia access later.  And if that
+wasn't enough confusion, there will be "users" defined within Zambia itself,
+e.g. program participants and support staff for the event.
+
+Make sure that root access works properly with the new password, by adding
+the -p flag to the previous test:
+
+* mysql -u root -p
+
+Enter the new password, and you should see the "Mariadb>" style prompt.
 
 Here's a nice clear [MySQL tutorial](https://www.mysqltutorial.org/basic-mysql-tutorial.aspx)
 with a good search-engine for looking stuff up.
@@ -125,12 +141,53 @@ web requests.  (If the server is intended for nothing but Zambia in the
 first place, the webpages/ directory can be moved to simply replace the
 html/ directory entirely instead, in which case &nbsp; *http://YOUR-SERVER/*
 &nbsp; directly accesses the Zambia system.)
+Note that this URL format depends on Apache looking for <u>index.php</u>
+as one of the default index files.
+
+#### configure timezone information
+
+Both MySQL and PHP need a notion of local timezone, and MySQL needs some
+additional tables loaded to support it.  An additional utility is provided
+to install timezone data into MySQL.  Examine the files under
+/usr/share/zoneinfo to find your correct timezone file.  Here is an
+example based on US Eastern Standard time:
+
+* mysql_tzinfo_to_sql &nbsp; /usr/share/zoneinfo/EST &nbsp; EST &nbsp; | &nbsp; mysql &nbsp; -u &nbsp; root &nbsp; -p &nbsp; -D &nbsp; mysql
+
+Enter the database root password, and the timezone data should load.
+<!-- necessary?
+Re-start the database server so it picks this up and flushes cached data:
+* systemctl &nbsp; restart &nbsp; mariadb
+-->
+
+#### configure Zambia timezone, along with other basics
+
+Here we copy the template Zambia configuration file and begin customizing
+it for the event in question.
+
+* cd &nbsp; /var/www/html
+* cp &nbsp; zambia/db_name_sample.php &nbsp; ./db_name.php
+
+Use your text editor of choice to edit db_name.php, and (following the same
+example of Eastern Standard time) set the two variables\
+&nbsp; **DB_DEFAULT_TIMEZONE**\
+&nbsp; **PHP_DEFAULT_TIMEZONE**\
+to **"EST"**.  While editing this file, it's the opportunity to begin
+configuring for the event itself.  Decide on a database name, user
+account name and password that Zambia will normally run under, and set
+DBDB, DBUSERID, and DBPASSWORD accordingly.  CON_NAME should reflect what
+your event is.  The other fields can get set later; we just need to get
+basic functionality in place here.
 
 <hr noshade>
 
 \## remaining steps to doc: refer to zambia Install/INSTALL
 
+<!--  straighten out timezone stuff for MySQL and PHP [separately]\ -->
   make running zambia db user(s)\
+    &nbsp; > create database zambia;\
+    &nbsp; > grant all on zambia.* to 'dbuser'@'localhost' identified by 'dbpassword';\
+    &nbsp; > flush privileges;\
   configure PHP right, limit its open_basedir scope &nbsp; (/var/www ?)\
   make sure httpd is NOT configured to allow ".phps" source viewing\
   start httpd (and php-fpm if it doesn't auto-start under that)\
